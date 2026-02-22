@@ -2,253 +2,504 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QR Code Generator</title>
+<title>Ultimate QR Tool Pro</title>
+
+<!-- Libraries -->
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://unpkg.com/jsqr/dist/jsQR.js"></script>
 
 <style>
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #4e73df, #1cc88a);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
+
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#4e73df,#1cc88a);
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
 }
 
-.container {
-    background: white;
-    width: 95%;
-    max-width: 450px;
-    padding: 25px;
-    border-radius: 15px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    text-align: center;
+.container{
+background:white;
+width:95%;
+max-width:450px;
+padding:20px;
+border-radius:15px;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+text-align:center;
 }
 
-h2 {
-    margin-bottom: 15px;
+/* SWITCH */
+.switch{
+display:flex;
+gap:10px;
+margin-bottom:15px;
 }
 
-textarea {
-    width: 100%;
-    padding: 12px;
-    font-size: 15px;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-    resize: none;
-    height: 100px;
+.switch button{
+flex:1;
+padding:10px;
+border:none;
+border-radius:6px;
+font-weight:bold;
+cursor:pointer;
 }
 
-/* Button Rows */
-.row {
-    display: flex;
-    gap: 10px;
-    margin-top: 10px;
+.active{
+background:#4e73df;
+color:white;
 }
 
-.row button {
-    flex: 1;
-    padding: 10px;
-    font-size: 13px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: bold;
+.inactive{
+background:#ddd;
 }
 
-/* Top Buttons */
-.full { background: #36b9cc; color: white; }
-.merge { background: #f6c23e; }
-
-/* Action Buttons */
-.clear { background: #e74a3b; color: white; }
-.paste { background: #858796; color: white; }
-.revert { background: #6f42c1; color: white; }
-
-/* Center Generate Button */
-.generate-wrapper {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
+/* TEXTAREA */
+textarea{
+width:100%;
+height:90px;
+padding:10px;
+border-radius:8px;
+border:1px solid #ccc;
+resize:none;
 }
 
-.generate {
-    width: 70%;
-    padding: 15px;
-    font-size: 16px;
-    border: none;
-    border-radius: 30px;
-    cursor: pointer;
-    font-weight: bold;
-    background: linear-gradient(90deg, #4e73df, #1cc88a);
-    color: white;
+/* BUTTONS */
+.row{
+display:flex;
+gap:10px;
+margin-top:10px;
 }
 
-/* QR */
-.qr-wrapper {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
+.row button{
+flex:1;
+padding:10px;
+border:none;
+border-radius:6px;
+font-weight:bold;
+cursor:pointer;
 }
 
-img {
-    width: 260px;
-    height: 260px;
-    display: none;
+.full{background:#36b9cc;color:white;}
+.merge{background:#f6c23e;}
+.clear{background:#e74a3b;color:white;}
+.paste{background:#858796;color:white;}
+.revert{background:#6f42c1;color:white;}
+
+/* GENERATE */
+.generate{
+width:70%;
+padding:15px;
+border:none;
+border-radius:30px;
+background:linear-gradient(90deg,#4e73df,#1cc88a);
+color:white;
+font-weight:bold;
+margin-top:15px;
+cursor:pointer;
 }
 
-.download {
-    width: 100%;
-    padding: 14px;
-    font-size: 15px;
-    border: none;
-    border-radius: 8px;
-    margin-top: 15px;
-    cursor: pointer;
-    font-weight: bold;
-    background: #1cc88a;
-    color: white;
-    display: none;
+/* QR IMAGE */
+.qr-img{
+width:250px;
+height:250px;
+display:none;
+margin:auto;
+margin-top:15px;
 }
 
-.credit {
-    margin-top: 20px;
-    font-size: 13px;
-    color: #666;
+.download{
+width:100%;
+padding:12px;
+border:none;
+border-radius:8px;
+background:#1cc88a;
+color:white;
+font-weight:bold;
+margin-top:10px;
+display:none;
+cursor:pointer;
 }
 
-.credit a {
-    color: #4e73df;
-    text-decoration: none;
-    font-weight: bold;
+/* SCANNER */
+#reader{
+width:100%;
+margin-top:10px;
+border-radius:10px;
 }
+
+.result{
+margin-top:10px;
+word-break:break-all;
+font-size:14px;
+}
+
+.copyBtn,.openBtn{
+display:none;
+width:100%;
+padding:10px;
+border:none;
+border-radius:6px;
+margin-top:8px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.copyBtn{background:#1cc88a;color:white;}
+.openBtn{background:#f6c23e;}
+
+.cameraBtn{
+width:100%;
+padding:10px;
+margin-top:8px;
+background:#4e73df;
+color:white;
+border:none;
+border-radius:6px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.upload{
+width:100%;
+margin-top:8px;
+}
+
+#scanUploadBtn{
+width:100%;
+padding:10px;
+margin-top:6px;
+background:#4e73df;
+color:white;
+border:none;
+border-radius:6px;
+font-weight:bold;
+display:none;
+cursor:pointer;
+}
+
 </style>
 </head>
 <body>
 
 <div class="container">
 
-<h2>QR Code Generator</h2>
+<!-- SWITCH -->
+<div class="switch">
+<button id="genBtn" class="active" onclick="showGenerator()">Generator</button>
+<button id="scanBtn" class="inactive" onclick="showScanner()">Scanner</button>
+</div>
+
+<!-- ================= GENERATOR ================= -->
+<div id="generator">
 
 <textarea id="qrText" placeholder="Enter text or URL"></textarea>
 
 <div class="row">
-    <button class="full" onclick="restoreFullText()">Full Text</button>
-    <button class="merge" onclick="mergeURL()">Merge URL</button>
+<button class="full" onclick="restoreFullText()">Full Text</button>
+<button class="merge" onclick="mergeURL()">Merge URL</button>
 </div>
 
 <div class="row">
-    <button class="clear" onclick="clearText()">Clear</button>
-    <button class="paste" onclick="pasteText()">Paste</button>
-    <button class="revert" onclick="revertText()">Revert</button>
+<button class="clear" onclick="clearText()">Clear</button>
+<button class="paste" onclick="pasteText()">Paste</button>
+<button class="revert" onclick="revertText()">Revert</button>
 </div>
 
-<div class="generate-wrapper">
-    <button class="generate" onclick="generateQR()">Generate QR</button>
+<button class="generate" onclick="generateQR()">Generate QR</button>
+
+<img id="qrImage" class="qr-img">
+
+<button id="downloadBtn" class="download" onclick="downloadQR()">
+Download QR
+</button>
+
 </div>
 
-<div class="qr-wrapper">
-    <img id="qrImage">
-</div>
+<!-- ================= SCANNER ================= -->
+<div id="scanner" style="display:none;">
 
-<button class="download" id="downloadBtn" onclick="downloadQR()">Download QR</button>
+<h3>QR Scanner</h3>
 
-<div class="credit">
-Developed by 
-<a href="#" onclick="openDeveloper()">Md Amjad Hossain</a>
+<div id="reader"></div>
+
+<button class="cameraBtn" onclick="switchCamera()">Switch Camera</button>
+
+<input type="file" class="upload" id="uploadQR" accept="image/*">
+
+<button id="scanUploadBtn">
+Scan Uploaded Image
+</button>
+
+<p id="scanResult" class="result"></p>
+
+<button class="copyBtn" id="copyBtn">Copy Text</button>
+<button class="openBtn" id="openBtn">Open Link</button>
+
+<button class="clear" style="width:100%;margin-top:10px;" onclick="restartScanner()">
+Restart Scanner
+</button>
+
 </div>
 
 </div>
 
 <script>
 
-let originalText = null;
-let clearedText = null;
+/* ================= SWITCH ================= */
 
-/* Extract URL */
-function extractURL(text) {
-    var urlPattern = /(https?:\/\/[^\s]+)/g;
-    var match = text.match(urlPattern);
-    return match ? match[0] : null;
+function showGenerator(){
+document.getElementById("generator").style.display="block";
+document.getElementById("scanner").style.display="none";
+document.getElementById("genBtn").className="active";
+document.getElementById("scanBtn").className="inactive";
+stopScanner();
 }
 
-/* Merge URL */
-function mergeURL() {
-    var textarea = document.getElementById("qrText");
-    originalText = textarea.value;
-    var url = extractURL(textarea.value);
-    if(url) {
-        textarea.value = url;
-    } else {
-        alert("No URL found.");
-    }
+function showScanner(){
+document.getElementById("generator").style.display="none";
+document.getElementById("scanner").style.display="block";
+document.getElementById("genBtn").className="inactive";
+document.getElementById("scanBtn").className="active";
+startScanner();
 }
 
-/* Restore Full Text */
-function restoreFullText() {
-    if(originalText !== null) {
-        document.getElementById("qrText").value = originalText;
-    }
+/* ================= GENERATOR ================= */
+
+let originalText=null;
+let clearedText=null;
+
+function extractURL(text){
+let match=text.match(/(https?:\/\/[^\s]+)/g);
+return match?match[0]:null;
 }
 
-/* Clear */
-function clearText() {
-    var textarea = document.getElementById("qrText");
-    clearedText = textarea.value;
-    textarea.value = "";
+function mergeURL(){
+let textarea=document.getElementById("qrText");
+originalText=textarea.value;
+let url=extractURL(textarea.value);
+if(url) textarea.value=url;
+else alert("No URL found");
 }
 
-/* Revert Clear */
-function revertText() {
-    if(clearedText !== null) {
-        document.getElementById("qrText").value = clearedText;
-    }
+function restoreFullText(){
+if(originalText!==null){
+document.getElementById("qrText").value=originalText;
+}
 }
 
-/* Generate QR */
-function generateQR() {
-    var text = document.getElementById("qrText").value.trim();
-    if(text === "") {
-        alert("Please enter text or URL");
-        return;
-    }
-
-    var qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" 
-                + encodeURIComponent(text);
-
-    var img = document.getElementById("qrImage");
-    img.src = qrUrl;
-    img.style.display = "block";
-
-    document.getElementById("downloadBtn").style.display = "block";
+function clearText(){
+let textarea=document.getElementById("qrText");
+clearedText=textarea.value;
+textarea.value="";
 }
 
-/* Paste */
-async function pasteText() {
-    var textarea = document.getElementById("qrText");
-    try {
-        const text = await navigator.clipboard.readText();
-        textarea.value = text;
-    } catch (err) {
-        textarea.focus();
-        document.execCommand("paste");
-    }
+function revertText(){
+if(clearedText!==null){
+document.getElementById("qrText").value=clearedText;
+}
 }
 
-/* Download */
-function downloadQR() {
-    var link = document.createElement("a");
-    link.href = document.getElementById("qrImage").src;
-    link.download = "qrcode.png";
-    link.click();
+function pasteText(){
+navigator.clipboard.readText().then(text=>{
+document.getElementById("qrText").value=text;
+});
 }
 
-/* Developer Confirm */
-function openDeveloper() {
-    var confirmVisit = confirm("Do you want to visit developer profile?");
-    if(confirmVisit) {
-        window.open("https://www.facebook.com/share/1C3pTSGiZT/", "_blank");
-    }
+function generateQR(){
+let text=document.getElementById("qrText").value.trim();
+if(text===""){alert("Enter text");return;}
+
+let url="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+encodeURIComponent(text);
+
+let img=document.getElementById("qrImage");
+img.src=url;
+img.style.display="block";
+document.getElementById("downloadBtn").style.display="block";
+}
+
+function downloadQR(){
+let link=document.createElement("a");
+link.href=document.getElementById("qrImage").src;
+link.download="qrcode.png";
+link.click();
+}
+
+/* ================= SCANNER ================= */
+
+let scanner;
+let currentCamera=null;
+let scannedValue="";
+
+/* Live Camera */
+function startScanner(){
+
+document.getElementById("reader").innerHTML="";
+
+scanner=new Html5Qrcode("reader");
+
+Html5Qrcode.getCameras().then(cameras=>{
+
+if(!cameras || cameras.length===0){
+alert("No camera found");
+return;
+}
+
+currentCamera=cameras[cameras.length-1].id;
+
+scanner.start(
+currentCamera,
+{fps:10,qrbox:{width:250,height:250}},
+decodedText=>{
+
+scannedValue=decodedText;
+document.getElementById("scanResult").innerText=decodedText;
+document.getElementById("copyBtn").style.display="block";
+document.getElementById("openBtn").style.display="block";
+scanner.stop();
+
+}
+).catch(()=>alert("Camera start error"));
+
+}).catch(()=>alert("Camera permission denied"));
+
+}
+
+/* Switch Camera */
+function switchCamera(){
+
+Html5Qrcode.getCameras().then(cameras=>{
+
+if(cameras.length<2){
+alert("Only one camera found");
+return;
+}
+
+let index=cameras.findIndex(cam=>cam.id===currentCamera);
+let newIndex=(index+1)%cameras.length;
+currentCamera=cameras[newIndex].id;
+
+scanner.stop().then(()=>{
+scanner.start(
+currentCamera,
+{fps:10,qrbox:{width:250,height:250}},
+decodedText=>{
+scannedValue=decodedText;
+document.getElementById("scanResult").innerText=decodedText;
+document.getElementById("copyBtn").style.display="block";
+document.getElementById("openBtn").style.display="block";
+scanner.stop();
+}
+);
+});
+
+});
+
+}
+
+/* ================= IMAGE UPLOAD SCANNER (FIXED) ================= */
+
+let uploadedFile=null;
+
+document.getElementById("uploadQR").addEventListener("change",function(e){
+
+uploadedFile=e.target.files[0];
+
+if(uploadedFile){
+document.getElementById("scanUploadBtn").style.display="block";
+}
+
+});
+
+document.getElementById("scanUploadBtn").addEventListener("click",function(){
+
+if(!uploadedFile){
+alert("Select image first");
+return;
+}
+
+let reader=new FileReader();
+
+reader.onload=function(){
+
+let img=new Image();
+
+img.onload=function(){
+
+let canvas=document.createElement("canvas");
+let ctx=canvas.getContext("2d");
+
+let maxSize=1200;
+let width=img.width;
+let height=img.height;
+
+if(width>maxSize || height>maxSize){
+let scale=Math.min(maxSize/width,maxSize/height);
+width*=scale;
+height*=scale;
+}
+
+canvas.width=width;
+canvas.height=height;
+ctx.drawImage(img,0,0,width,height);
+
+let imageData=ctx.getImageData(0,0,width,height);
+
+let code=jsQR(imageData.data,width,height);
+
+if(code){
+
+scannedValue=code.data;
+
+document.getElementById("scanResult").innerText=code.data;
+document.getElementById("copyBtn").style.display="block";
+document.getElementById("openBtn").style.display="block";
+
+alert("✅ QR Scanned Successfully!");
+
+}else{
+
+alert("❌ Scan Failed! No QR Found.");
+
+}
+
+};
+
+img.src=reader.result;
+
+};
+
+reader.readAsDataURL(uploadedFile);
+
+});
+
+/* COPY */
+document.getElementById("copyBtn").onclick=function(){
+navigator.clipboard.writeText(scannedValue);
+alert("Copied!");
+};
+
+/* OPEN */
+document.getElementById("openBtn").onclick=function(){
+if(scannedValue.startsWith("http")){
+window.open(scannedValue,"_blank");
+}else{
+alert("Not a valid URL");
+}
+};
+
+function restartScanner(){
+document.getElementById("scanResult").innerText="";
+document.getElementById("copyBtn").style.display="none";
+document.getElementById("openBtn").style.display="none";
+startScanner();
+}
+
+function stopScanner(){
+if(scanner){
+scanner.stop().catch(()=>{});
+}
 }
 
 </script>
