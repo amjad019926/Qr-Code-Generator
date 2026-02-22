@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Code Generator</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #4e73df, #1cc88a);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    background: white;
+    width: 95%;
+    max-width: 450px;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+h2 {
+    margin-bottom: 15px;
+}
+
+textarea {
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    resize: none;
+    height: 100px;
+}
+
+/* Button Rows */
+.row {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.row button {
+    flex: 1;
+    padding: 10px;
+    font-size: 13px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* Top Buttons */
+.full { background: #36b9cc; color: white; }
+.merge { background: #f6c23e; }
+
+/* Action Buttons */
+.clear { background: #e74a3b; color: white; }
+.paste { background: #858796; color: white; }
+.revert { background: #6f42c1; color: white; }
+
+/* Center Generate Button */
+.generate-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.generate {
+    width: 70%;
+    padding: 15px;
+    font-size: 16px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    background: linear-gradient(90deg, #4e73df, #1cc88a);
+    color: white;
+}
+
+/* QR */
+.qr-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+img {
+    width: 260px;
+    height: 260px;
+    display: none;
+}
+
+.download {
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+    border: none;
+    border-radius: 8px;
+    margin-top: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #1cc88a;
+    color: white;
+    display: none;
+}
+
+.credit {
+    margin-top: 20px;
+    font-size: 13px;
+    color: #666;
+}
+
+.credit a {
+    color: #4e73df;
+    text-decoration: none;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h2>QR Code Generator</h2>
+
+<textarea id="qrText" placeholder="Enter text or URL"></textarea>
+
+<div class="row">
+    <button class="full" onclick="restoreFullText()">Full Text</button>
+    <button class="merge" onclick="mergeURL()">Merge URL</button>
+</div>
+
+<div class="row">
+    <button class="clear" onclick="clearText()">Clear</button>
+    <button class="paste" onclick="pasteText()">Paste</button>
+    <button class="revert" onclick="revertText()">Revert</button>
+</div>
+
+<div class="generate-wrapper">
+    <button class="generate" onclick="generateQR()">Generate QR</button>
+</div>
+
+<div class="qr-wrapper">
+    <img id="qrImage">
+</div>
+
+<button class="download" id="downloadBtn" onclick="downloadQR()">Download QR</button>
+
+<div class="credit">
+Developed by 
+<a href="#" onclick="openDeveloper()">Md Amjad Hossain</a>
+</div>
+
+</div>
+
+<script>
+
+let originalText = null;
+let clearedText = null;
+
+/* Extract URL */
+function extractURL(text) {
+    var urlPattern = /(https?:\/\/[^\s]+)/g;
+    var match = text.match(urlPattern);
+    return match ? match[0] : null;
+}
+
+/* Merge URL */
+function mergeURL() {
+    var textarea = document.getElementById("qrText");
+    originalText = textarea.value;
+    var url = extractURL(textarea.value);
+    if(url) {
+        textarea.value = url;
+    } else {
+        alert("No URL found.");
+    }
+}
+
+/* Restore Full Text */
+function restoreFullText() {
+    if(originalText !== null) {
+        document.getElementById("qrText").value = originalText;
+    }
+}
+
+/* Clear */
+function clearText() {
+    var textarea = document.getElementById("qrText");
+    clearedText = textarea.value;
+    textarea.value = "";
+}
+
+/* Revert Clear */
+function revertText() {
+    if(clearedText !== null) {
+        document.getElementById("qrText").value = clearedText;
+    }
+}
+
+/* Generate QR */
+function generateQR() {
+    var text = document.getElementById("qrText").value.trim();
+    if(text === "") {
+        alert("Please enter text or URL");
+        return;
+    }
+
+    var qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" 
+                + encodeURIComponent(text);
+
+    var img = document.getElementById("qrImage");
+    img.src = qrUrl;
+    img.style.display = "block";
+
+    document.getElementById("downloadBtn").style.display = "block";
+}
+
+/* Paste */
+async function pasteText() {
+    var textarea = document.getElementById("qrText");
+    try {
+        const text = await navigator.clipboard.readText();
+        textarea.value = text;
+    } catch (err) {
+        textarea.focus();
+        document.execCommand("paste");
+    }
+}
+
+/* Download */
+function downloadQR() {
+    var link = document.createElement("a");
+    link.href = document.getElementById("qrImage").src;
+    link.download = "qrcode.png";
+    link.click();
+}
+
+/* Developer Confirm */
+function openDeveloper() {
+    var confirmVisit = confirm("Do you want to visit developer profile?");
+    if(confirmVisit) {
+        window.open("https://www.facebook.com/share/1C3pTSGiZT/", "_blank");
+    }
+}
+
+</script>
+
+</body>
+</html>
